@@ -1,0 +1,39 @@
+TP-DEMO ONLINE - proyecto completo ya configurado (CON SALA EN EL LOBBY)
+========================================================================
+
+Servidor: wss://godot-micro-server.onrender.com   (tu Render, en vivo)
+
+QUE TRAE (tu gameplay NO se toco):
+  - Menu principal de tu lobby: nuevo item "ONLINE" (entre JUGAR y SKINS)
+  - Pantalla SALA ONLINE con tu mismo diseno (panel negro recortado,
+    Items blancos/negros como AJUSTES y PERFIL):
+      * CREAR SALA        -> codigo unico de 6 caracteres, en grande
+      * CODIGO + UNIRSE   -> entra con el codigo de un amigo
+      * Lista de jugadores en vivo (ANFITRION / JUGADOR / TU)
+      * ENTRAR A LA PARTIDA (pasa a main.tscn con la sala ya creada)
+      * SALIR DE LA SALA / VOLVER
+    Tu nombre online = tu nombre de PERFIL (el mismo de tu menu).
+  - scripts/RelayClient.gd, scripts/NetManager.gd (autoload ya puesto)
+  - En la partida sigue el boton SALA (abajo a la izquierda) por si
+    entraste directo a JUGAR sin pasar por ONLINE.
+
+COMO USARLO:
+  1) Importa la carpeta tp-demo-online-full/project.godot en Godot 4.5
+     Si Godot pregunta por importar recursos, deja que termine solo.
+  2) Abre el proyecto -> tu lobby principal -> entra a ONLINE:
+       - Escribe tu nombre en PERFIL (si aun no lo tienes)
+       - CREAR SALA o pega el codigo y UNIRSE CON CODIGO
+       - Cuando la sala este lista: ENTRAR A LA PARTIDA
+  3) En la partida veras a los demas jugadores moverse (copias con tu
+     modelo SWAT). Oculta el panel con el boton SALA.
+
+QUE SE SINCRONIZA HOY:
+  - Posicion, rotacion y animacion (idle/walk/run/jump) de los jugadores.
+  - Todavia NO: disparos, dano, granadas ni la troca 4x4.
+
+NOTAS:
+  - La carpeta .godot NO viene en el ZIP (cache de Godot). Se recrea sola.
+  - Render gratis se duerme a los 15 min sin uso: la primera sala puede
+    tardar ~1 minuto en despertar. Es normal.
+  - El APK se compila solo en GitHub Actions (push a main). Ver tu repo:
+    Actions -> tp-demo-android -> descargar el artefacto tp-demo-apk.

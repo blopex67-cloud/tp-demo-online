@@ -1,0 +1,55 @@
+name: tp-demo-android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
+
+      - name: Descargar Godot 4.5.1-stable (export templates)
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq unzip > /dev/null 2>&1 || true
+          mkdir -p $HOME/.local/share/godot/export_templates/4.5.1.stable
+          curl -L -o /tmp/godot.zip https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot-bin
+          install -m755 /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64 $HOME/godot
+          curl -L -o /tmp/templates.tpz https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/templates
+          cp -r /tmp/templates/templates/* $HOME/.local/share/godot/export_templates/4.5.1.stable/
+          $HOME/godot --version
+
+      - name: Importar proyecto y exportar APK
+        run: |
+          set -e
+          $HOME/godot --headless --path . --import || true
+          mkdir -p build
+          $HOME/godot --headless --path . --export-debug "Android" build/tp-demo.apk
+          ls -lh build/tp-demo.apk
+
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: tp-demo-apk
+          path: build/tp-demo.apk
+          if-no-files-found: error

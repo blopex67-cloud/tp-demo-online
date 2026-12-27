@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# tp-demo online: locales / build (no subir)
+build/
+*.apk
+.godot/
+android/
