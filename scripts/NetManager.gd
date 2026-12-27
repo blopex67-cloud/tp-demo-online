@@ -160,6 +160,9 @@ func _status(message: String) -> void:
 func _update_local_ref() -> void:
 	if is_instance_valid(_local_player):
 		return
+	var scene: Node = get_tree().current_scene
+	if scene == null or scene.scene_file_path != "res://scenes/main.tscn":
+		return
 	var group: Array[Node] = get_tree().get_nodes_in_group("player")
 	for node in group:
 		if node is Node3D and (node as Node).get_script() == _local_character_script():
@@ -235,7 +238,13 @@ func _byte_to_state(b: int) -> String:
 # ------------------------------------------------------------- copias remotas
 
 func _spawn_missing_remotes() -> void:
+	# Solo spawnear DENTRO de la partida (main.tscn). En el lobby
+	# (lobby.tscn) current_scene es el lobby: instanciar ahi el Character
+	# podia expulsar/cerrar la sesion al crear la sala. En el lobby solo
+	# se muestra la lista de jugadores; las copias aparecen al ENTRAR.
 	if get_tree().current_scene == null:
+		return
+	if get_tree().current_scene.scene_file_path != "res://scenes/main.tscn":
 		return
 	var packed: PackedScene = load(CHARACTER_SCENE) as PackedScene
 	if packed == null:

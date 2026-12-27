@@ -172,7 +172,7 @@ func _handle_text(text: String) -> void:
 			room_code = str(msg.get("code", ""))
 			peer_id = int(msg.get("peer_id", 0))
 			is_host = bool(msg.get("is_host", false))
-			players = [{"id": peer_id, "name": "Tú"}]
+			players = [{"id": peer_id, "name": str(msg.get("name", "Tú"))}]
 			room_created.emit(room_code, peer_id)
 		"joined":
 			room_code = str(msg.get("code", ""))
