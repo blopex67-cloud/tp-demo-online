@@ -61,6 +61,12 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_local_ref()
+	if relay.is_connected_to_room():
+		# Al entrar a la partida (main.tscn) las copias deben aparecer
+		# aunque la sala ya existia desde el lobby: revisar cada frame
+		# es barato porque _spawn_missing_remotes sale rapido si las
+		# copias ya existen o si aun estamos en el lobby.
+		_spawn_missing_remotes()
 	_update_remotes(delta)
 	if not relay.is_connected_to_room():
 		return
