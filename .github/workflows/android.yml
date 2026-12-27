@@ -56,19 +56,26 @@ jobs:
           cp -r /tmp/templates/templates/* $HOME/.local/share/godot/export_templates/4.5.1.stable/
           $HOME/godot --version
 
-      - name: Instalar plantilla de build Android (firmado)
-        run: |
-          set -e
-          $HOME/godot --headless --path . --install-android-build-template || true
-          ls android/ 2>/dev/null | head -5
-          grep -n "signingConfig\|useLegacyPackaging\|compileSdk" android/build.gradle 2>/dev/null | head -10 || true
-
       - name: Importar proyecto y exportar APK
         run: |
           set -e
           $HOME/godot --headless --path . --import || true
           mkdir -p build
           $HOME/godot --headless --path . --export-debug "Android" build/tp-demo.apk
+          ls -lh build/tp-demo.apk
+
+      - name: Firmar APK (apksigner)
+        run: |
+          set -e
+          BT=$HOME/android-sdk/build-tools/34.0.0
+          ls $BT/apksigner $BT/zipalign
+          if [ ! -f $HOME/debug.keystore ]; then
+            keytool -genkeypair -keystore $HOME/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          $BT/zipalign -v -p 4 build/tp-demo.apk build/tp-demo-aligned.apk
+          $BT/apksigner sign --ks $HOME/debug.keystore --ks-pass pass:android --key-pass pass:android --out build/tp-demo-signed.apk build/tp-demo-aligned.apk
+          $BT/apksigner verify --print-certs build/tp-demo-signed.apk
+          mv build/tp-demo-signed.apk build/tp-demo.apk
           ls -lh build/tp-demo.apk
 
       - name: Subir APK como artefacto
